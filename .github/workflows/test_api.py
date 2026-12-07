@@ -129,7 +129,7 @@ t = threading.Thread(target=join_game, daemon=True)
 t.start()
 player2 = GameServerAPI(SERVER, PORT)
 player2.join(GAME, players=2)
-t.join(GAME, players=2)
+t.join()
 player1.move(name='player1')
 player2.move(name='player2')
 
