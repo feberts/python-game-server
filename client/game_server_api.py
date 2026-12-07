@@ -19,11 +19,10 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 Game server API.
 
-This module provides an API for communicating with the game server. The API can
-be used to
+This module provides an API for communicating with the server. It allows you to
 
-- start or join a game session
-- submit moves to the server
+- start and join a game session
+- submit moves
 - retrieve the game state
 - restart a game within the current session
 - enable TLS
@@ -45,61 +44,41 @@ class GameServerAPI:
     This class provides API functions to communicate with the game server.
     """
 
-    def __init__(self, server, port, game, session='auto', players=None):
+    def __init__(self, server, port):
         """
-        Information needed in order to connect to the server and to start or
-        join a game session is passed to this constructor. Parameter game
-        specifies the game to be started. It corresponds to the name of the game
-        class on the server. To be able to join a specific game session, all
-        participants need to agree on a session token and pass it to the
-        constructor. The token is used to identify the game session.
-        Alternatively, you can have the server automatically assign you to a
-        session by passing 'auto' as the token (this is the default). Refer to
-        function join for more information.
-
-        The optional parameter players is required by function join in order to
-        start a new game session with the specified number of players. If the
-        argument is omitted, the join function will only try to join an existing
-        session but never start a new one. The argument is ignored when an
-        existing session can be joined.
+        Information required to connect to the server is passed to this
+        constructor.
 
         Parameters:
-        server (str): IP or hostname
+        server (str): IP or domain
         port (int): port number
-        game (str): name of the game
-        session (str): name of the game session (optional), 'auto' for auto-join (default)
-        players (int): total number of players (optional)
 
         Raises:
         AssertionError: for invalid arguments
         """
         assert type(server) == str and len(server) > 0, self._error('server')
         assert type(port) == int and 0 <= port <= 65535, self._error('port')
-        assert type(game) == str and len(game) > 0, self._error('game')
-        assert type(session) == str and len(session) > 0, self._error('session')
-        assert players is None or type(players) == int and players > 0, self._error('players')
 
         # server:
         self._server = server
         self._port = port
 
         # game session:
-        self._game = game
-        self._session = session
-        self._players = players
+        self._game = None
+        self._session = None
         self._player_id = None
         self._key = None
 
         # tcp connections:
-        self._buffer_size = 4096 # bytes, corresponds to server-side buffer size
-        self._request_size_max = int(1e6) # bytes, updated after joining a game
+        self._buffer_size = 4096 # corresponds to server-side buffer size (bytes)
+        self._request_size_max = int(1e6) # updated after joining a game (bytes)
         self._tls_context = None
 
-    def join(self):
+    def join(self, game, session='auto', players=None):
         """
         Start or join a game session.
 
-        This function lets a client join a game session. A new session is
+        This function lets the client join a game session. A new session is
         started, if necessary. In order to start a new session, the number of
         players must be passed to the constructor. If the argument is omitted,
         this function will only try to join an existing session but never start
@@ -108,32 +87,46 @@ class GameServerAPI:
 
         There are two ways to start or join a game session:
 
-        - By providing a shared session token to the constructor. All clients
-          using the same token will join this specific game session. If such a
-          session exists but is already fully occupied by players, it is
-          terminated and a new session is started.
-        - By passing the string 'auto' as the session token. This causes the
-          server to automatically assign you to an open session. If no session
-          exists that can be joined, a new one is started. Existing sessions are
-          never terminated. This method of starting and joining sessions does
-          not interfere with the above method. To achieve this, the server
-          creates a unique token internally.
+        - Explicit session joining:
+          All clients using the same session token will join this specific
+          session. If such a session exists but is already fully occupied, it is
+          terminated and a new session is started. Use this method, if you want
+          to play against your peers.
 
-        The game starts as soon as the required number of clients has joined the
-        game. The function then returns the player ID. The server assigns IDs in
-        the range 0...n-1 to all players that join the game.
+        - Automatic matchmaking:
+          Passing 'auto' as the session token causes the server to automatically
+          assign the client to an available session. A new session is started,
+          if necessary. Existing sessions are never terminated. This method does
+          not interfere with the above method.
+
+        The game starts as soon as the specified number of clients has joined
+        the game. This function then returns the player ID. The server assigns
+        IDs in the range 0...n-1 to all clients that join the game.
+
+        Parameters:
+        game (str): name of the game (corresponds to the name of the game class)
+        session (str): name of the game session (optional), 'auto' for auto-join (default)
+        players (int): total number of players (optional)
 
         Returns:
         int: player ID
 
         Raises:
         GameServerError: in case no session could be started or joined
+        AssertionError: for invalid arguments
         """
+        assert type(game) == str and len(game) > 0, self._error('game')
+        assert type(session) == str and len(session) > 0, self._error('session')
+        assert players is None or type(players) == int and players > 0, self._error('players')
+
+        self._game = game
+        self._session = session
+
         response, err, _ = self._send({
             'type':'join',
             'game':self._game,
             'session':self._session,
-            'players':self._players})
+            'players':players})
 
         if err: raise GameServerError(err)
 
@@ -158,11 +151,11 @@ class GameServerAPI:
         handling.
 
         Parameters:
-        move (keyword arguments): the player's move
+        move (**kwargs): the player's move
 
         Raises:
         IllegalMove: in case of an illegal move
-        GameServerError: in case any other error occurred
+        GameServerError: in case the move could not be sent to the server
         """
         if self._player_id is None: raise GameServerError('join a game first')
 
@@ -195,12 +188,11 @@ class GameServerAPI:
 
         - 'current': a list of player IDs, indicating whose player's turn it is
         - 'gameover': a boolean value indicating whether the game has ended or
-          is still active
+          is still running
 
-        This function will block until the game state changes. Only then will
-        the server respond with the updated state. This is more efficient than
-        polling. To avoid deadlocks, the function never blocks in these
-        situations:
+        This function will block until the game state changes. This is more
+        efficient than polling. To avoid deadlocks, the function never blocks in
+        these situations:
 
         - when the game has just started to allow clients to get the initial
           state
@@ -281,9 +273,8 @@ class GameServerAPI:
         """
         Send data to the server and receive its response.
 
-        This function sends data to the server and returns the data sent back by
-        it. The data is sent in JSON format. Make sure, that the passed
-        dictionary's content is compatible with JSON.
+        This function sends data to the server and returns the server's
+        response. The data is sent in JSON format.
 
         Parameters:
         data (dict): data to be sent to the server
@@ -375,7 +366,7 @@ class GameServerAPI:
     def _abs_path(self, file_name):
         """
         Always returns the file name with its absolute path, regardless of where
-        the file is located or from where the program was called.
+        the file is located or from where the program was started.
 
         Parameters:
         file_name (str): file name with relative or absolute path

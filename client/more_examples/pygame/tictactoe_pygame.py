@@ -8,7 +8,7 @@ players on the same machine. It was modified to use the game server API to play
 against a remote client. Most of the game logic was removed and replaced with
 calls to API functions.
 
-Author of the original implementation: Rockikz
+Original author: Rockikz
 https://github.com/x4nth055/pythoncode-tutorials/tree/master/gui-programming/tictactoe-game
 Accessed: 2024-12-12
 """
@@ -35,7 +35,9 @@ import threading
 
 from game_server_api import GameServerAPI, GameServerError, IllegalMove
 
-game = GameServerAPI(server='127.0.0.1', port=4711, game='TicTacToe', session='mygame', players=2)
+game = GameServerAPI(server='127.0.0.1', port=4711)
+print('waiting for opponent to join ...')
+my_id = game.join(game='TicTacToe', session='mygame', players=2)
 
 pygame.init()
 pygame.font.init()
@@ -47,7 +49,6 @@ pygame.display.set_caption("Tic Tac Toe")
 
 class TicTacToe():
     def __init__(self, table_size):
-        self.my_id = game.join()
         self.state = game.state()
 
         self.table_size = table_size
@@ -97,7 +98,7 @@ class TicTacToe():
     def _message(self):
         if self.state['gameover']:
             screen.fill(self.background_color, (135, 445, 188, 35))
-            if self.state['winner'] == self.my_id:
+            if self.state['winner'] == my_id:
                 msg = '  You win! '
             elif self.state['winner'] is None:
                 msg = 'No winner ...'
@@ -109,7 +110,7 @@ class TicTacToe():
         else:
             screen.fill(self.background_color, (135, 445, 188, 35))
 
-            if self.my_id in self.state['current']:
+            if my_id in self.state['current']:
                 instr = 'Your turn!   '
             else:
                 instr = 'Opponent ... '

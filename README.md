@@ -42,15 +42,14 @@ This is what a simple game loop might look like (see full example [here](client/
 ```py
 from game_server_api import GameServerAPI, IllegalMove
 
-game = GameServerAPI(
-    server='127.0.0.1',
-    port=4711,
+game = GameServerAPI(server='127.0.0.1', port=4711)
+
+my_id = game.join(
     game='TicTacToe',
     session='mygame', # pass 'auto' for automatic matchmaking (default)
     players=2
 )
 
-my_id = game.join()
 state = game.state()
 
 while not state['gameover']:

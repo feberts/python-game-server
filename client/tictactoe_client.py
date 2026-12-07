@@ -7,7 +7,9 @@ Run two clients to start a game.
 
 from game_server_api import GameServerAPI, GameServerError, IllegalMove
 
-game = GameServerAPI(server='127.0.0.1', port=4711, game='TicTacToe', session='mygame', players=2)
+game = GameServerAPI(server='127.0.0.1', port=4711)
+print('waiting for opponent to join ...')
+my_id = game.join(game='TicTacToe', session='mygame', players=2)
 
 symbols = ('x', 'o')
 
@@ -28,9 +30,6 @@ def user_input(prompt):
         except ValueError:
             print('Integers only!')
 
-print('waiting for another player to join ...')
-
-my_id = game.join()
 state = game.state()
 
 while not state['gameover']:

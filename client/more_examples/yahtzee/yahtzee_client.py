@@ -8,7 +8,9 @@ other clients.
 
 from game_server_api import GameServerAPI, GameServerError, IllegalMove
 
-game = GameServerAPI(server='127.0.0.1', port=4711, game='Yahtzee', session='mygame', players=1)
+game = GameServerAPI(server='127.0.0.1', port=4711)
+print('waiting for opponent(s) to join ...')
+my_id = game.join(game='Yahtzee', session='mygame', players=2)
 
 def print_scorecard(scorecard):
     print('\n' * 100)
@@ -52,8 +54,6 @@ def print_ranking(ranking):
     ranking = sorted(ranking, key=lambda t: t[1], reverse=True)
     for name, points in ranking:
         print(f'{name:10s}{points:5}')
-
-my_id = game.join()
 
 # submit name:
 while True:

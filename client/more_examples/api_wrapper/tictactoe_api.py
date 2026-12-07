@@ -3,7 +3,7 @@ Tic-tac-toe API wrapper.
 
 This is a demonstration of how one could implement an API with wrapper functions
 for a specific game. Doing this is not necessary, because the game server API is
-generic and works with every game, but it can simplify the API usage.
+generic and works with any game, but it can simplify the API usage.
 """
 
 from game_server_api import GameServerAPI, GameServerError, IllegalMove
@@ -15,12 +15,12 @@ class TicTacToeAPI:
     This class provides API wrapper functions for tic-tac-toe.
     """
 
-    def __init__(self, session):
-        self._api = GameServerAPI('127.0.0.1', 4711, 'TicTacToe', session, 2)
+    def __init__(self):
+        self._api = GameServerAPI(server='127.0.0.1', port=4711)
         self.my_id = None
 
-    def join(self):
-        self.my_id = self._api.join()
+    def join(self, session):
+        self.my_id = self._api.join(game='TicTacToe', session=session, players=2)
         return self.my_id
 
     def put_mark(self, position):

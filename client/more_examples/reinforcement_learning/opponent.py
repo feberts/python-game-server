@@ -2,16 +2,15 @@
 """
 Tic-tac-toe opponent.
 
-This client can be used in combination with the learner. It joins the game and
-uses the same learning method.
+This client joins a game and uses the same reinforcement learning method as the
+agent. Use this client in combination with learner.py.
 """
 
 from game_server_api import GameServerAPI
 from menace import MENACE
 
-game = GameServerAPI(server='127.0.0.1', port=4711, game='TicTacToe', session='training')
-
-my_id = game.join()
+game = GameServerAPI(server='127.0.0.1', port=4711)
+my_id = game.join(game='TicTacToe', session='training')
 
 menace = MENACE()
 

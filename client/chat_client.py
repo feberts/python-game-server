@@ -2,9 +2,9 @@
 """
 Chat client.
 
-Run two clients to start a chat. The number of participants can be changed
-below. This is a GUI client that uses Tkinter. This demo shows that the API
-works well with multithreading.
+Run two clients to start a chat. The number of participants can be changed. This
+is a GUI client that uses Tkinter. This demo shows that the API works well with
+multithreading.
 """
 
 import threading
@@ -12,7 +12,9 @@ import tkinter as tk
 
 from game_server_api import GameServerAPI, GameServerError, IllegalMove
 
-game = GameServerAPI(server='127.0.0.1', port=4711, game='Chat', session='mychat', players=2)
+game = GameServerAPI(server='127.0.0.1', port=4711)
+print('waiting for other client(s) to join ...')
+my_id = game.join(game='Chat', session='mychat', players=2)
 
 def thread_output(text_area):
     while True:
@@ -59,10 +61,6 @@ def entry_handler(_):
     except GameServerError as e:
         window.destroy()
         raise e
-
-print('waiting for another client to join ...')
-
-my_id = game.join()
 
 while True:
     try:

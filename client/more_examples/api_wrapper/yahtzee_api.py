@@ -3,7 +3,7 @@ Yahtzee API wrapper.
 
 This is a demonstration of how one could implement an API with wrapper functions
 for a specific game. Doing this is not necessary, because the game server API is
-generic and works with every game, but it can simplify the API usage.
+generic and works with any game, but it can simplify the API usage.
 """
 
 from game_server_api import GameServerAPI, GameServerError, IllegalMove
@@ -15,12 +15,12 @@ class YahtzeeAPI:
     This class provides API wrapper functions for Yahtzee.
     """
 
-    def __init__(self, session, players):
-        self._api = GameServerAPI('127.0.0.1', 4711, 'Yahtzee', session, players)
+    def __init__(self):
+        self._api = GameServerAPI(server='127.0.0.1', port=4711)
         self.my_id = None
 
-    def join(self):
-        self.my_id = self._api.join()
+    def join(self, session, players):
+        self.my_id = self._api.join(game='Yahtzee', session=session, players=players)
         return self.my_id
 
     def submit_name(self, name):

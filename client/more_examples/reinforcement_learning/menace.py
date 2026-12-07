@@ -1,7 +1,7 @@
 """
 MENACE implementation.
 
-This module provides a reinforcement learning agent that learns how to play
+This module provides a reinforcement learning model that learns how to play
 tic-tac-toe. It uses a method designed by British researcher Donald Michie in
 1961 to develop a strategy.
 

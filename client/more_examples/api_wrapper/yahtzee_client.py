@@ -4,12 +4,14 @@ Yahtzee client using the API wrapper.
 
 This client program demonstrates the use of an API wrapper for Yahtzee.
 Implementing wrapper functions is not necessary because the game server API is
-generic and works with every game, but it can simplify the API usage.
+generic and works with any game, but it can simplify the API usage.
 """
 
 from yahtzee_api import YahtzeeAPI, GameServerError, IllegalMove
 
-game = YahtzeeAPI(session='mygame', players=1)
+game = YahtzeeAPI()
+print('waiting for opponent(s) to join ...')
+my_id = game.join(session='mygame', players=2)
 
 def print_scorecard(scorecard):
     print('\n' * 100)
@@ -53,8 +55,6 @@ def print_ranking(ranking):
     ranking = sorted(ranking, key=lambda t: t[1], reverse=True)
     for name, points in ranking:
         print(f'{name:10s}{points:5}')
-
-my_id = game.join()
 
 # submit name:
 while True:
