@@ -31,8 +31,8 @@ moves = [(1, True), (2, True), (4, True), (4, False), (42, False), (5, True), (7
 
 def play():
     try:
-        game = GameServerAPI(SERVER, PORT, 'TicTacToe', 'test', 2)
-        my_id = game.join()
+        game = GameServerAPI(SERVER, PORT)
+        my_id = game.join('TicTacToe', 'test', 2)
         state = game.state()
 
         if my_id not in state['current']:

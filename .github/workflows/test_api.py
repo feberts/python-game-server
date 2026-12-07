@@ -19,34 +19,34 @@ GAME = 'Echo'
 SESSION = 'test'
 
 try:
-    game_err = GameServerAPI(SERVER, PORT, 'InvalidGame', SESSION, 1)
-    my_id = game_err.join()
+    game_err = GameServerAPI(SERVER, PORT)
+    my_id = game_err.join('InvalidGame', SESSION, 1)
     fail('no exception when trying to start non-existent game')
 except GameServerError:
     pass
 
 try:
-    game_err = GameServerAPI(SERVER, 9999, GAME, SESSION, 1)
-    my_id = game_err.join()
+    game_err = GameServerAPI(SERVER, 9999)
+    my_id = game_err.join(GAME, SESSION, 1)
     fail('no exception despite invalid port')
 except GameServerError:
     pass
 
 try:
-    game_err = GameServerAPI('127.0.0.13', PORT, GAME, SESSION, 1)
-    my_id = game_err.join()
+    game_err = GameServerAPI('127.0.0.13', PORT)
+    my_id = game_err.join(GAME, SESSION, 1)
     fail('no exception despite invalid ip')
 except GameServerError:
     pass
 
 try:
-    game_err = GameServerAPI(SERVER, PORT, GAME, SESSION)
-    my_id = game_err.join()
+    game_err = GameServerAPI(SERVER, PORT)
+    my_id = game_err.join(GAME, SESSION)
     fail('no exception when trying to join non-existent session')
 except GameServerError:
     pass
 
-game = GameServerAPI(SERVER, PORT, GAME, SESSION, 1)
+game = GameServerAPI(SERVER, PORT)
 
 try:
     game.move(msg='invalid')
@@ -54,11 +54,11 @@ try:
 except GameServerError:
     pass
 
-my_id = game.join()
+my_id = game.join(GAME, SESSION, 1)
 
 try:
-    game_err = GameServerAPI(SERVER, PORT, GAME, SESSION)
-    my_id = game_err.join()
+    game_err = GameServerAPI(SERVER, PORT)
+    my_id = game_err.join(GAME, SESSION)
     fail('no exception when trying to join full session')
 except GameServerError:
     pass
@@ -122,14 +122,14 @@ player1 = None
 
 def join_game():
     global player1
-    player1 = GameServerAPI(SERVER, PORT, GAME, 'auto', 2)
-    player1.join()
+    player1 = GameServerAPI(SERVER, PORT)
+    player1.join(GAME, 'auto', 2)
 
 t = threading.Thread(target=join_game, daemon=True)
 t.start()
-player2 = GameServerAPI(SERVER, PORT, GAME, players=2)
-player2.join()
-t.join()
+player2 = GameServerAPI(SERVER, PORT)
+player2.join(GAME, players=2)
+t.join(GAME, players=2)
 player1.move(name='player1')
 player2.move(name='player2')
 
@@ -140,14 +140,14 @@ if name != 'player1' or msg != 'Hello player2':
     fail('wrong state in auto-join session')
 
 try:
-    other = GameServerAPI(SERVER, PORT, GAME)
-    other.join()
+    other = GameServerAPI(SERVER, PORT)
+    other.join(GAME)
     fail('auto-join: no exception despite missing number of players')
 except GameServerError:
     pass
 
-other = GameServerAPI(SERVER, PORT, GAME, players=1)
-other.join()
+other = GameServerAPI(SERVER, PORT)
+other.join(GAME, players=1)
 other.move(name='other')
 other.move(message='other message')
 

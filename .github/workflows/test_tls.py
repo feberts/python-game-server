@@ -13,12 +13,12 @@ def fail(msg):
 
 # ========== encryption only ==========
 
-game = GameServerAPI(SERVER, PORT, 'Echo', 'tlstest', 1)
+game = GameServerAPI(SERVER, PORT)
 
 try:
     game.enable_tls()
 
-    game.join()
+    game.join('Echo', 'tlstest', 1)
     game.move(msg='Hello')
     state = game.state()
     if state['echo'] != 'Hello':
@@ -28,12 +28,12 @@ except GameServerError as e:
 
 # ========== encryption and server identity verification ==========
 
-game = GameServerAPI(SERVER, PORT, 'Echo', 'tlstest', 1)
+game = GameServerAPI(SERVER, PORT)
 
 try:
     game.enable_tls('cert.pem')
 
-    game.join()
+    game.join('Echo', 'tlstest', 1)
     game.move(msg='Hello')
     state = game.state()
     if state['echo'] != 'Hello':
